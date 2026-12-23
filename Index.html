@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu Quán Nhậu Đêm</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #1e1e1e;
+      --surface-hover: #282828;
+      --primary: #f59e0b; /* Vàng hổ phách kiểu bia/lửa nướng */
+      --primary-dark: #d97706;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2e2e2e;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px; /* Chừa chỗ cho thanh giỏ hàng dưới đáy */
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(to bottom, #1f160c, var(--bg));
+      text-align: center;
+      padding: 2rem 1rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Container */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    /* Search & Filter */
+    .controls {
+      position: sticky;
+      top: 0;
+      background: rgba(18, 18, 18, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 0.8rem 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      margin-bottom: 0.8rem;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: var(--primary);
+      color: #111;
+      font-weight: 600;
+      border-color: var(--primary);
+    }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .card:hover {
+      border-color: #444;
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .item-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .item-badge {
+      font-size: 0.7rem;
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--primary);
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .item-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      line-height: 1.4;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    .item-price {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .add-btn {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .add-btn:hover {
+      background: var(--primary);
+      color: #111;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover {
+      background: var(--primary);
+      color: #111;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+      padding: 2rem 0;
+    }
+
+    /* Sticky Cart Bar */
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1a1a1a;
+      border-top: 1px solid var(--primary);
+      padding: 0.85rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+    }
+
+    .cart-bar.visible {
+      transform: translateY(0);
+    }
+
+    .cart-info strong {
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    .cart-info span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .view-order-btn {
+      background: var(--primary);
+      color: #111;
+      border: none;
+      padding: 0.65rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 420px;
+      padding: 1.25rem;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal h2 {
+      color: var(--primary);
+      margin-bottom: 1rem;
+      font-size: 1.25rem;
+    }
+
+    .order-list {
+      overflow-y: auto;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .order-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 0.65rem;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 0.65rem;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #111;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>QUÁN NHẬU ĐÊM</h1>
+    <p>Mở cửa: 16:00 – 02:00 • Địa chỉ: 123 Đường Số 1 • Hotline: 0909 123 456</p>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <input type="text" id="searchInput" class="search-box" placeholder="Tìm món (vd: ếch, nướng, bia, lẩu...)" />
+      <div class="tabs" id="categoryTabs"></div>
+    </div>
+
+    <div class="menu-grid" id="menuGrid"></div>
+  </main>
+
+  <!-- Thanh tổng kết gọi món -->
+  <div class="cart-bar" id="cartBar">
+    <div class="cart-info">
+      <strong id="cartTotal">0đ</strong>
+      <span id="cartCount">0 món đã chọn</span>
+    </div>
+    <button class="view-order-btn" id="openModalBtn">Xem món đã chọn</button>
+  </div>
+
+  <!-- Hộp thoại xác nhận món -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2>Danh sách món đã chọn</h2>
+      <div class="order-list" id="orderList"></div>
+      <div class="order-total">
+        <span>Tạm tính:</span>
+        <span id="modalTotal">0đ</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="closeModalBtn">Đóng</button>
+        <button class="btn-secondary" id="clearCartBtn">Xóa hết</button>
+        <button class="btn-primary" id="copyOrderBtn">Sao chép</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. DỮ LIỆU MENU (Bạn chỉ cần sửa tên món, giá, mô tả ở đây)
+    const menuItems = [
+      // Khai vị
+      { id: 1, name: "Đậu phộng rang tỏi ớt", category: "Khai vị", price: 25000, desc: "Giòn rụm, thơm lừng tỏi phi, mồi bén đầu buổi." },
+      { id: 2, name: "Khoai tây lắc phô mai", category: "Khai vị", price: 45000, desc: "Khoai chiên vàng giòn phủ bột phô mai béo mặn." },
+      { id: 3, name: "Gỏi bò bóp thấu", category: "Khai vị", price: 110000, desc: "Bò tái chanh mềm ngọt, khế chua, chuối chát, rau thơm.", badge: "Bán chạy" },
+      
+      // Món chiên / xào
+      { id: 4, name: "Ếch rang muối", category: "Món chiên", price: 95000, desc: "Ếch chiên giòn xóc muối tiêu sả ớt thơm nức mũi.", badge: "Best Seller" },
+      { id: 5, name: "Sụn gà rang muối", category: "Món chiên", price: 85000, desc: "Sụn gà giòn sần sật, đậm đà vị muối sả." },
+      { id: 6, name: "Rau muống xào tỏi", category: "Món chiên", price: 45000, desc: "Rau xanh giòn, thơm béo mùi tỏi đập dập." },
+
+      // Món nướng
+      { id: 7, name: "Bò nướng tảng", category: "Món nướng", price: 150000, desc: "Thăn bò nướng than hoa mềm mọng, kèm muối ớt xanh.", badge: "Nên thử" },
+      { id: 8, name: "Bạch tuộc nướng sa tế", category: "Món nướng", price: 120000, desc: "Bạch tuộc tươi dai giòn, cay tê đậm vị sa tế." },
+      { id: 9, name: "Chân gà nướng mật ong", category: "Món nướng", price: 75000, desc: "Đĩa 5 chân, da vàng óng, thấm gia vị." },
+
+      // Lẩu
+      { id: 10, name: "Lẩu Thái hải sản", category: "Lẩu", price: 240000, desc: "Tôm, mực, nghêu, nước dùng chua cay chuẩn vị kèm bún & rau." },
+      { id: 11, name: "Lẩu ếch măng cay", category: "Lẩu", price: 220000, desc: "Ếch đồng xào săn, măng chua cay nồng ấm bụng.", badge: "Bán chạy" },
+
+      // Đồ uống
+      { id: 12, name: "Bia lon lạnh (các loại)", category: "Đồ uống", price: 22000, desc: "Ướp lạnh sâu, phục vụ kèm xô đá." },
+      { id: 13, name: "Tháp bia tươi 3L", category: "Đồ uống", price: 260000, desc: "Thích hợp cho bàn từ 4–6 người." },
+      { id: 14, name: "Nước ngọt / Trà đá", category: "Đồ uống", price: 15000, desc: "Coca, Pepsi, 7Up, Sting, nước suối." }
+    ];
+
+    const categories = ["Tất cả", "Khai vị", "Món chiên", "Món nướng", "Lẩu", "Đồ uống"];
+    let activeCategory = "Tất cả";
+    let searchQuery = "";
+    let cart = {}; // { id: số_lượng }
+
+    const formatMoney = (num) => num.toLocaleString("vi-VN") + "đ";
+
+    // Render Tabs
+    const tabsEl = document.getElementById("categoryTabs");
+    function renderTabs() {
+      tabsEl.innerHTML = categories
+        .map(cat => `<button class="tab-btn ${cat === activeCategory ? "active" : ""}" data-cat="${cat}">${cat}</button>`)
+        .join("");
+
+      tabsEl.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderTabs();
+          renderMenu();
+        });
+      });
+    }
+
+    // Render Menu
+    const gridEl = document.getElementById("menuGrid");
+    function renderMenu() {
+      const filtered = menuItems.filter(item => {
+        const matchCat = activeCategory === "Tất cả" || item.category === activeCategory;
+        const matchSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            item.desc.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `<p class="empty-msg">Không tìm thấy món phù hợp.</p>`;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map(item => {
+        const qty = cart[item.id] || 0;
+        const badgeHtml = item.badge ? `<span class="item-badge">${item.badge}</span>` : "";
+        const actionHtml = qty === 0
+          ? `<button class="add-btn" onclick="updateQty(${item.id}, 1)">+ Chọn</button>`
+          : `<div class="qty-control">
+               <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+               <span>${qty}</span>
+               <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+             </div>`;
+
+        return `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <div class="item-name">${item.name}</div>
+                ${badgeHtml}
+              </div>
+              <p class="item-desc">${item.desc}</p>
+            </div>
+            <div class="card-bottom">
+              <div class="item-price">${formatMoney(item.price)}</div>
+              ${actionHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Cập nhật số lượng
+    window.updateQty = function(id, delta) {
+      const newQty = (cart[id] || 0) + delta;
+      if (newQty <= 0) {
+        delete cart[id];
+      } else {
+        cart[id] = newQty;
+      }
+      renderMenu();
+      updateCartBar();
+    };
+
+    // Cập nhật thanh giỏ hàng
+    function updateCartBar() {
+      const entries = Object.entries(cart);
+      const totalItems = entries.reduce((sum, [, qty]) => sum + qty, 0);
+      const totalPrice = entries.reduce((sum, [id, qty]) => {
+        const item = menuItems.find(m => m.id === Number(id));
+        return sum + (item ? item.price * qty : 0);
+      }, 0);
+
+      document.getElementById("cartTotal").textContent = formatMoney(totalPrice);
+      document.getElementById("cartCount").textContent = `${totalItems} món đã chọn`;
+      document.getElementById("cartBar").classList.toggle("visible", totalItems > 0);
+    }
+
+    // Tìm kiếm
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim();
+      renderMenu();
+    });
+
+    // Modal
+    const modalOverlay = document.getElementById("modalOverlay");
+    document.getElementById("openModalBtn").addEventListener("click", () => {
+      const orderListEl = document.getElementById("orderList");
+      let total = 0;
+      const rows = Object.entries(cart).map(([id, qty]) => {
+        const item = menuItems.find(m => m.id === Number(id));
+        const sub = item.price * qty;
+        total += sub;
+        return `<div class="order-row"><span>${qty}x ${item.name}</span><span>${formatMoney(sub)}</span></div>`;
+      }).join("");
+
+      orderListEl.innerHTML = rows || `<p class="empty-msg">Chưa có món nào.</p>`;
+      document.getElementById("modalTotal").textContent = formatMoney(total);
+      modalOverlay.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      modalOverlay.classList.remove("open");
+    });
+
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      cart = {};
+      renderMenu();
+      updateCartBar();
+      modalOverlay.classList.remove("open");
+    });
+
+    document.getElementById("copyOrderBtn").addEventListener("click", () => {
+      let text = "ĐƠN GỌI MÓN:\n";
+      let total = 0;
+      Object.entries(cart).forEach(([id, qty]) => {
+        const item = menuItems.find(m => m.id === Number(id));
+        const sub = item.price * qty;
+        total += sub;
+        text += `- ${qty}x ${item.name} (${formatMoney(sub)})\n`;
+      });
+      text += `Tổng tạm tính: ${formatMoney(total)}`;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Đã sao chép danh sách món! Bạn có thể dán gửi qua Zalo.");
+      });
+    });
+
+    // Khởi chạy
+    renderTabs();
+    renderMenu();
+  </script>
+</body>
+</html>
